@@ -80,7 +80,7 @@
 
 ## Tasks
 
-### Task 1: 타입·질문 DB·Start 화면
+### Task 1: 타입·질문 DB·Start 화면 ✅
 
 - **담당 시나리오**: Scenario 1 (full), Scenario 5 (partial — 다시 풀기 진입 경로는 Task 5에서 연결)
 - **크기**: M
@@ -106,7 +106,7 @@
   - `bun run test -- quiz-data` (데이터셋 무결성)
   - `bun run build` (타입 + 빌드)
 
-### Task 2: Quiz 화면 — 답 선택과 정답 표시 (LLM 통합 전)
+### Task 2: Quiz 화면 — 답 선택과 정답 표시 (LLM 통합 전) ✅
 
 - **담당 시나리오**: Scenario 2 (partial — UI 인터랙션만, 코멘트 영역은 placeholder)
 - **크기**: M
