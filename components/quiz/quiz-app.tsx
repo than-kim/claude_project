@@ -6,6 +6,7 @@ import { FALLBACK_COMMENT } from "@/lib/prompts";
 import { StartScreen } from "./start-screen";
 import { QuizScreen } from "./quiz-screen";
 import { ResultScreen } from "./result-screen";
+import { DarkModeToggle } from "./dark-mode-toggle";
 
 export function QuizApp() {
   const session = useQuizSession();
@@ -90,34 +91,40 @@ export function QuizApp() {
   }, [state.phase, state.summary, state.tone, state.questions.length, score, summaryArrived]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      {state.phase === "start" && (
-        <StartScreen
-          tone={state.tone}
-          onSelectTone={session.selectTone}
-          onStart={session.start}
-        />
-      )}
-      {state.phase === "quiz" && currentQuestion && (
-        <QuizScreen
-          question={currentQuestion}
-          progress={{ current: state.currentIndex + 1, total: state.questions.length }}
-          selectedIndex={isCurrentAnswered ? currentAnswer?.selectedIndex ?? null : null}
-          comment={isCurrentAnswered ? currentAnswer?.comment ?? null : null}
-          fallback={isCurrentAnswered ? currentAnswer?.fallback ?? false : false}
-          onAnswer={session.answer}
-          onNext={session.next}
-        />
-      )}
-      {state.phase === "result" && (
-        <ResultScreen
-          score={score}
-          total={state.questions.length}
-          summary={state.summary}
-          summaryFallback={state.summaryFallback}
-          onRetry={session.restart}
-        />
-      )}
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col p-4">
+      <header className="flex items-center justify-between py-3">
+        <span className="text-sm text-muted-foreground">넌센스 퀴즈</span>
+        <DarkModeToggle />
+      </header>
+      <div className="flex flex-1 items-center justify-center">
+        {state.phase === "start" && (
+          <StartScreen
+            tone={state.tone}
+            onSelectTone={session.selectTone}
+            onStart={session.start}
+          />
+        )}
+        {state.phase === "quiz" && currentQuestion && (
+          <QuizScreen
+            question={currentQuestion}
+            progress={{ current: state.currentIndex + 1, total: state.questions.length }}
+            selectedIndex={isCurrentAnswered ? currentAnswer?.selectedIndex ?? null : null}
+            comment={isCurrentAnswered ? currentAnswer?.comment ?? null : null}
+            fallback={isCurrentAnswered ? currentAnswer?.fallback ?? false : false}
+            onAnswer={session.answer}
+            onNext={session.next}
+          />
+        )}
+        {state.phase === "result" && (
+          <ResultScreen
+            score={score}
+            total={state.questions.length}
+            summary={state.summary}
+            summaryFallback={state.summaryFallback}
+            onRetry={session.restart}
+          />
+        )}
+      </div>
     </main>
   );
 }

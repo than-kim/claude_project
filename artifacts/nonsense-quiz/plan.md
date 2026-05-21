@@ -196,7 +196,7 @@
 
 ---
 
-### Task 5: 결과 화면 + 다시 풀기 + 총평 API
+### Task 5: 결과 화면 + 다시 풀기 + 총평 API ✅
 
 - **담당 시나리오**: Scenario 4 (full), Scenario 5 (full)
 - **크기**: M

@@ -1,12 +1,34 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useQuizSession } from "./use-quiz-session";
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
 
 describe("useQuizSession", () => {
   it("starts in 'start' phase with no tone", () => {
     const { result } = renderHook(() => useQuizSession());
     expect(result.current.state.phase).toBe("start");
     expect(result.current.state.tone).toBeNull();
+  });
+
+  it("hydrates the tone from localStorage on mount", () => {
+    window.localStorage.setItem("nonsense-quiz:tone", "spicy");
+    const { result } = renderHook(() => useQuizSession());
+    expect(result.current.state.tone).toBe("spicy");
+  });
+
+  it("ignores invalid stored tone values", () => {
+    window.localStorage.setItem("nonsense-quiz:tone", "extra-spicy");
+    const { result } = renderHook(() => useQuizSession());
+    expect(result.current.state.tone).toBeNull();
+  });
+
+  it("persists the tone to localStorage when selectTone is called", () => {
+    const { result } = renderHook(() => useQuizSession());
+    act(() => result.current.selectTone("medium"));
+    expect(window.localStorage.getItem("nonsense-quiz:tone")).toBe("medium");
   });
 
   it("selectTone sets the tone but stays in start phase", () => {

@@ -1,8 +1,37 @@
 "use client";
 
-import { useCallback, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import type { Answer, ChoiceIndex, Phase, Question, SessionState, Tone } from "@/types/quiz";
 import { questions as questionBank, shuffleChoices, shuffleQuestions } from "@/lib/quiz-data";
+
+const TONE_STORAGE_KEY = "nonsense-quiz:tone";
+
+function isTone(value: unknown): value is Tone {
+  return value === "soft" || value === "medium" || value === "spicy";
+}
+
+function loadStoredTone(): Tone | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(TONE_STORAGE_KEY);
+    return isTone(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistTone(tone: Tone | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (tone === null) {
+      window.localStorage.removeItem(TONE_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(TONE_STORAGE_KEY, tone);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 type Action =
   | { type: "select-tone"; tone: Tone }
@@ -110,7 +139,16 @@ export function useQuizSession(): QuizSession {
 
   const score = state.answers.filter((a) => a.isCorrect).length;
 
-  const selectTone = useCallback((tone: Tone) => dispatch({ type: "select-tone", tone }), []);
+  // Hydrate tone from localStorage on mount (client-only to avoid SSR mismatch).
+  useEffect(() => {
+    const saved = loadStoredTone();
+    if (saved) dispatch({ type: "select-tone", tone: saved });
+  }, []);
+
+  const selectTone = useCallback((tone: Tone) => {
+    dispatch({ type: "select-tone", tone });
+    persistTone(tone);
+  }, []);
   const start = useCallback(() => dispatch({ type: "start" }), []);
   const answer = useCallback(
     (selectedIndex: ChoiceIndex) => dispatch({ type: "answer", selectedIndex }),
