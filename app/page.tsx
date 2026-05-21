@@ -1,5 +1,5 @@
-import { ComponentExample } from "@/components/component-example";
+import { QuizApp } from "@/components/quiz/quiz-app";
 
 export default function Page() {
-return <ComponentExample />;
+  return <QuizApp />;
 }

@@ -1,0 +1,114 @@
+"use client";
+
+import { useReducer } from "react";
+import type { Answer, ChoiceIndex, Phase, Question, SessionState, Tone } from "@/types/quiz";
+import { questions as questionBank, shuffleChoices, shuffleQuestions } from "@/lib/quiz-data";
+
+type Action =
+  | { type: "select-tone"; tone: Tone }
+  | { type: "start" }
+  | { type: "answer"; selectedIndex: ChoiceIndex }
+  | { type: "comment-arrived"; comment: string; fallback: boolean }
+  | { type: "next" }
+  | { type: "restart" };
+
+const initialState: SessionState = {
+  tone: null,
+  phase: "start",
+  questions: [],
+  currentIndex: 0,
+  answers: [],
+};
+
+function reducer(state: SessionState, action: Action): SessionState {
+  switch (action.type) {
+    case "select-tone":
+      return { ...state, tone: action.tone };
+
+    case "start": {
+      if (state.tone === null) return state;
+      const shuffled = shuffleQuestions(questionBank).map(shuffleChoices);
+      return {
+        ...state,
+        phase: "quiz" as Phase,
+        questions: shuffled,
+        currentIndex: 0,
+        answers: [],
+      };
+    }
+
+    case "answer": {
+      if (state.phase !== "quiz") return state;
+      const current = state.questions[state.currentIndex];
+      if (!current) return state;
+      if (state.answers.length > state.currentIndex) return state;
+      const isCorrect = action.selectedIndex === current.answerIndex;
+      const newAnswer: Answer = {
+        questionId: current.id,
+        selectedIndex: action.selectedIndex,
+        isCorrect,
+        comment: null,
+        fallback: false,
+      };
+      return { ...state, answers: [...state.answers, newAnswer] };
+    }
+
+    case "comment-arrived": {
+      if (state.phase !== "quiz") return state;
+      const lastIdx = state.answers.length - 1;
+      if (lastIdx < 0) return state;
+      const updated = state.answers.map((a, i) =>
+        i === lastIdx ? { ...a, comment: action.comment, fallback: action.fallback } : a,
+      );
+      return { ...state, answers: updated };
+    }
+
+    case "next": {
+      if (state.phase !== "quiz") return state;
+      const lastAnswer = state.answers[state.answers.length - 1];
+      if (!lastAnswer || lastAnswer.comment === null) return state;
+      const isLast = state.currentIndex >= state.questions.length - 1;
+      if (isLast) {
+        return { ...state, phase: "result" as Phase };
+      }
+      return { ...state, currentIndex: state.currentIndex + 1 };
+    }
+
+    case "restart":
+      return { ...initialState, tone: state.tone };
+  }
+}
+
+export interface QuizSession {
+  state: SessionState;
+  currentQuestion: Question | null;
+  score: number;
+  selectTone: (tone: Tone) => void;
+  start: () => void;
+  answer: (selectedIndex: ChoiceIndex) => void;
+  commentArrived: (comment: string, fallback: boolean) => void;
+  next: () => void;
+  restart: () => void;
+}
+
+export function useQuizSession(): QuizSession {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  const currentQuestion =
+    state.phase === "quiz" ? state.questions[state.currentIndex] ?? null : null;
+
+  const score = state.answers.filter((a) => a.isCorrect).length;
+
+  return {
+    state,
+    currentQuestion,
+    score,
+    selectTone: (tone) => dispatch({ type: "select-tone", tone }),
+    start: () => dispatch({ type: "start" }),
+    answer: (selectedIndex) => dispatch({ type: "answer", selectedIndex }),
+    commentArrived: (comment, fallback) =>
+      dispatch({ type: "comment-arrived", comment, fallback }),
+    next: () => dispatch({ type: "next" }),
+    restart: () => dispatch({ type: "restart" }),
+  };
+}

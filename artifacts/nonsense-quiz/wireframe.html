@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframe: nonsense-quiz</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --w-bg: #f5f5f5;
+    --w-border: #ccc;
+    --w-text: #555;
+    --w-muted: #aaa;
+    --w-fill: #eee;
+  }
+
+  body.dark {
+    --w-bg: #1e1e1e;
+    --w-border: #444;
+    --w-text: #d0d0d0;
+    --w-muted: #777;
+    --w-fill: #2c2c2c;
+  }
+
+  * {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--w-text);
+  }
+
+  body { background: var(--w-bg); }
+
+  /* Screen nav */
+  nav { position: sticky; top: 0; z-index: 40; background: var(--w-bg); border-bottom: 1px solid var(--w-border); }
+  nav button { cursor: pointer; font-size: 13px; }
+  nav button:hover { background: var(--w-fill); border-radius: 4px; }
+  nav button.active { font-weight: bold; border-bottom: 2px solid var(--w-text); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Viewport toggle */
+  .vp-toggle button {
+    font-size: 12px; padding: 2px 8px;
+    border: 1px solid var(--w-border); cursor: pointer; background: white;
+  }
+  body.dark .vp-toggle button { background: #2c2c2c; }
+  .vp-toggle button:first-child { border-radius: 4px 0 0 4px; }
+  .vp-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+  .vp-toggle button.active { background: var(--w-text); color: var(--w-bg); }
+
+  /* Mobile viewport frame */
+  body.viewport-mobile .screen-content {
+    max-width: 375px !important;
+    margin: 24px auto !important;
+    border: 2px solid var(--w-border);
+    border-radius: 24px;
+    min-height: 667px;
+    background: white;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    padding: 32px 16px !important;
+  }
+  body.dark.viewport-mobile .screen-content { background: #232323; }
+
+  /* Screen Notes */
+  .screen-notes {
+    background: #fffde7;
+    border-left: 3px solid #ffd54f;
+    padding: 12px 16px;
+    margin-top: 24px;
+    font-size: 13px;
+    border-radius: 0 4px 4px 0;
+  }
+  body.dark .screen-notes { background: #3a3625; border-left-color: #b89d2f; }
+  .screen-notes summary {
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    color: #b0a050;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .screen-notes p { margin: 6px 0 2px; color: #777; }
+  body.dark .screen-notes p, body.dark .screen-notes ul, body.dark .screen-notes li { color: #aaa; }
+  .screen-notes ul { margin: 4px 0 0 16px; padding: 0; color: #777; }
+  .screen-notes li { margin: 2px 0; }
+
+  /* Scenario picker (within each screen) */
+  .scenario-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding: 8px;
+    background: var(--w-fill);
+    border-radius: 8px;
+    border: 1px dashed var(--w-border);
+  }
+  .scenario-picker .label {
+    font-size: 11px;
+    color: var(--w-muted);
+    margin-right: 4px;
+    align-self: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .scenario-picker button {
+    font-size: 11px;
+    padding: 4px 8px;
+    border: 1px solid var(--w-border);
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  body.dark .scenario-picker button { background: #2c2c2c; }
+  .scenario-picker button.active {
+    background: var(--w-text);
+    color: var(--w-bg);
+    font-weight: bold;
+  }
+
+  /* Wireframe primitives */
+  .w-box {
+    border: 1px solid var(--w-border);
+    border-radius: 8px;
+    background: white;
+  }
+  body.dark .w-box { background: #2c2c2c; }
+  .w-box-muted {
+    border: 1px dashed var(--w-border);
+    border-radius: 8px;
+    background: var(--w-fill);
+    color: var(--w-muted);
+  }
+  .w-tone-card {
+    border: 1px solid var(--w-border);
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    background: white;
+  }
+  body.dark .w-tone-card { background: #2c2c2c; }
+  .w-tone-card.selected {
+    border: 2px solid var(--w-text);
+    background: var(--w-fill);
+  }
+  .w-choice {
+    border: 1px solid var(--w-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+  }
+  body.dark .w-choice { background: #2c2c2c; }
+  .w-choice .w-choice-label { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--w-border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .w-choice.correct { border: 2px solid var(--w-text); background: var(--w-fill); }
+  .w-choice.correct .w-choice-label { background: var(--w-text); color: var(--w-bg); border-color: var(--w-text); }
+  .w-choice.wrong { border: 2px dashed var(--w-text); }
+  .w-choice.wrong .w-choice-label { background: var(--w-fill); border: 1px dashed var(--w-text); }
+  .w-choice-locked { opacity: 0.6; cursor: not-allowed; }
+  .w-cta {
+    width: 100%;
+    border-radius: 999px;
+    padding: 14px;
+    text-align: center;
+    background: var(--w-text);
+    color: var(--w-bg);
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .w-cta-disabled {
+    width: 100%;
+    border-radius: 999px;
+    padding: 14px;
+    text-align: center;
+    background: var(--w-fill);
+    color: var(--w-muted);
+    border: 1px solid var(--w-border);
+  }
+
+  /* Scenario visibility is toggled by setScenario() inline style; no global hide rule */
+</style>
+</head>
+<body class="p-0 m-0 viewport-mobile">
+
+<nav class="flex items-center gap-4 px-6 py-2">
+  <span class="text-xs" style="color:var(--w-muted)">wireframe</span>
+  <button id="nav-0" onclick="show(0)" class="px-2 py-1">Start</button>
+  <button id="nav-1" onclick="show(1)" class="px-2 py-1">Quiz</button>
+  <button id="nav-2" onclick="show(2)" class="px-2 py-1">Result</button>
+  <button id="darkmode-toggle" onclick="toggleDarkMode()" class="px-2 py-1 ml-2" title="Scenario 7: 다크모드 토글">🌗</button>
+  <div class="vp-toggle flex ml-auto">
+    <button id="vp-desktop" onclick="setViewport('desktop')">Desktop</button>
+    <button id="vp-mobile" onclick="setViewport('mobile')" class="active">Mobile</button>
+  </div>
+</nav>
+
+<!-- ═══════════ Screen 0: Start ═══════════ -->
+<div id="screen-0" class="screen" data-scenario="scenario-1">
+  <div class="screen-content @container max-w-2xl mx-auto p-6">
+
+    <h2 class="text-lg font-bold mb-3" style="color:var(--w-muted); border-bottom:1px solid var(--w-border); padding-bottom:8px;">
+      Start — 시나리오 1 / 5 / 6
+    </h2>
+
+    <!-- Scenario picker -->
+    <div class="scenario-picker">
+      <span class="label">Scenario:</span>
+      <button onclick="setScenario(0, 'scenario-1')" data-sb="scenario-1" class="active">1: 첫 진입</button>
+      <button onclick="setScenario(0, 'scenario-5')" data-sb="scenario-5">5: 다시 풀기 (톤 미리 선택)</button>
+      <button onclick="setScenario(0, 'scenario-6')" data-sb="scenario-6">6: 새로고침 후</button>
+    </div>
+
+    <!-- App header -->
+    <div class="flex items-center justify-between mb-8 pb-3" style="border-bottom:1px solid var(--w-border);">
+      <span class="text-sm" style="color:var(--w-muted);">넌센스 퀴즈</span>
+      <button class="w-box px-2 py-1 text-xs" title="다크모드">
+        <i data-lucide="moon" style="width:14px;height:14px;"></i>
+      </button>
+    </div>
+
+    <!-- Hero -->
+    <div class="text-center mb-8">
+      <div class="text-2xl font-bold mb-2" style="color:var(--w-text);">넌센스 퀴즈 30</div>
+      <p class="text-sm" style="color:var(--w-muted);">AI가 당신의 답을 평가해드립니다</p>
+    </div>
+
+    <!-- Tone selection -->
+    <div class="mb-3 text-xs" style="color:var(--w-muted);">디스 톤</div>
+    <div class="grid grid-cols-3 gap-2 mb-8">
+      <!-- Scenario 1: nothing selected -->
+      <div data-show-on="scenario-1" class="contents">
+        <div class="w-tone-card">
+          <div class="text-sm font-bold">약함</div>
+          <div class="text-xs mt-1" style="color:var(--w-muted);">친근한 놀림</div>
+        </div>
+        <div class="w-tone-card">
+          <div class="text-sm font-bold">중간</div>
+          <div class="text-xs mt-1" style="color:var(--w-muted);">적당한 디스</div>
+        </div>
+        <div class="w-tone-card">
+          <div class="text-sm font-bold">강함</div>
+          <div class="text-xs mt-1" style="color:var(--w-muted);">사정없는 디스</div>
+        </div>
+      </div>
+      <!-- Scenario 5/6: "중간" preselected -->
+      <div data-show-on="scenario-5 scenario-6" class="contents">
+        <div class="w-tone-card">
+          <div class="text-sm font-bold">약함</div>
+          <div class="text-xs mt-1" style="color:var(--w-muted);">친근한 놀림</div>
+        </div>
+        <div class="w-tone-card selected">
+          <div class="text-sm font-bold">중간</div>
+          <div class="text-xs mt-1" style="color:var(--w-muted);">적당한 디스</div>
+        </div>
+        <div class="w-tone-card">
+          <div class="text-sm font-bold">강함</div>
+          <div class="text-xs mt-1" style="color:var(--w-muted);">사정없는 디스</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start CTA -->
+    <div data-show-on="scenario-1">
+      <button class="w-cta-disabled">시작</button>
+      <p class="text-xs text-center mt-3" style="color:var(--w-muted);">톤을 먼저 선택하세요</p>
+    </div>
+    <div data-show-on="scenario-5 scenario-6">
+      <button class="w-cta">시작</button>
+      <p class="text-xs text-center mt-3" style="color:var(--w-muted);" data-show-on="scenario-6">다크모드·톤 설정이 직전 세션에서 유지됨</p>
+    </div>
+
+    <div class="screen-notes">
+      <details open>
+        <summary>Notes</summary>
+        <p>앱의 단일 진입 화면. 시나리오 1·5·6이 같은 레이아웃을 공유한다 — 톤 선택 상태만 다르다.</p>
+        <ul>
+          <li>트리거: 페이지 첫 진입 (1) / 결과 화면의 "다시 풀기" 클릭 (5) / 세션 중 새로고침 (6)</li>
+          <li>인터랙션: 톤 카드 3개 중 하나 선택 → 시작 버튼 활성 → 시작 클릭으로 Quiz 화면 전환</li>
+          <li>전환: 시작 → Quiz 화면 (1번 문제, 새 랜덤 순서)</li>
+          <li>요소 역할: 헤더 다크모드 토글은 모든 화면 공통 위치. 시나리오 5와 6은 시각적으로 동일 (모두 직전 톤 선택 유지) — 차이는 진입 경로뿐</li>
+        </ul>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ Screen 1: Quiz ═══════════ -->
+<div id="screen-1" class="screen" data-scenario="scenario-2a">
+  <div class="screen-content @container max-w-2xl mx-auto p-6">
+
+    <h2 class="text-lg font-bold mb-3" style="color:var(--w-muted); border-bottom:1px solid var(--w-border); padding-bottom:8px;">
+      Quiz — 시나리오 2 / 3
+    </h2>
+
+    <!-- Scenario picker -->
+    <div class="scenario-picker">
+      <span class="label">Scenario:</span>
+      <button onclick="setScenario(1, 'scenario-2a')" data-sb="scenario-2a" class="active">2a: 답 선택 전</button>
+      <button onclick="setScenario(1, 'scenario-2b')" data-sb="scenario-2b">2b: 답 직후 (코멘트 로딩)</button>
+      <button onclick="setScenario(1, 'scenario-2c')" data-sb="scenario-2c">2c: 코멘트 도착</button>
+      <button onclick="setScenario(1, 'scenario-3')" data-sb="scenario-3">3: 폴백 (API 실패)</button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 pb-3" style="border-bottom:1px solid var(--w-border);">
+      <span class="text-sm font-bold">7 / 30</span>
+      <button class="w-box px-2 py-1 text-xs" title="다크모드">
+        <i data-lucide="moon" style="width:14px;height:14px;"></i>
+      </button>
+    </div>
+
+    <!-- Question (shared across all variants) -->
+    <div class="mb-6">
+      <p class="text-xs mb-2" style="color:var(--w-muted);">Q.</p>
+      <p class="text-lg" style="line-height:1.5;">세상에서 가장 빠른 새는?</p>
+    </div>
+
+    <!-- Choices: scenario-2a (active, no marks) -->
+    <div data-show-on="scenario-2a" class="space-y-2 mb-6">
+      <button class="w-choice"><span class="w-choice-label">1</span><span>참새</span></button>
+      <button class="w-choice"><span class="w-choice-label">2</span><span>독수리</span></button>
+      <button class="w-choice"><span class="w-choice-label">3</span><span>눈 깜빡할 새</span></button>
+      <button class="w-choice"><span class="w-choice-label">4</span><span>비둘기</span></button>
+    </div>
+
+    <!-- Choices: scenario-2b/2c/3 — locked, correct highlighted, user-wrong (1) highlighted -->
+    <div data-show-on="scenario-2b scenario-2c scenario-3" class="space-y-2 mb-6">
+      <div class="w-choice wrong w-choice-locked">
+        <span class="w-choice-label">1</span>
+        <span>참새</span>
+        <i data-lucide="x" style="width:18px;height:18px;margin-left:auto;"></i>
+      </div>
+      <div class="w-choice w-choice-locked">
+        <span class="w-choice-label">2</span>
+        <span>독수리</span>
+      </div>
+      <div class="w-choice correct w-choice-locked">
+        <span class="w-choice-label">3</span>
+        <span>눈 깜빡할 새</span>
+        <i data-lucide="check" style="width:18px;height:18px;margin-left:auto;"></i>
+      </div>
+      <div class="w-choice w-choice-locked">
+        <span class="w-choice-label">4</span>
+        <span>비둘기</span>
+      </div>
+    </div>
+
+    <!-- Comment area: 4 variants -->
+    <div data-show-on="scenario-2a" class="w-box-muted p-4 mb-6 text-center text-sm">
+      답을 선택하면 AI 코멘트가 여기에 나타납니다
+    </div>
+    <div data-show-on="scenario-2b" class="w-box p-4 mb-6 text-center text-sm" style="color:var(--w-muted);">
+      <i data-lucide="loader" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;"></i>
+      AI가 평가 중…
+    </div>
+    <div data-show-on="scenario-2c" class="w-box p-4 mb-6 text-sm" style="line-height:1.6;">
+      "참새? 진심이에요? 참새가 가장 빠르면 비둘기는 광속이겠네요. 한 번 더 생각하고 답해 보시죠."
+    </div>
+    <div data-show-on="scenario-3" class="w-box p-4 mb-6 text-sm text-center" style="color:var(--w-muted); font-style:italic;">
+      AI가 잠시 입을 그쳐서…
+    </div>
+
+    <!-- Next button: disabled in 2a/2b, enabled in 2c/3 -->
+    <button data-show-on="scenario-2a scenario-2b" class="w-cta-disabled">다음</button>
+    <button data-show-on="scenario-2c scenario-3" class="w-cta">다음</button>
+
+    <div class="screen-notes">
+      <details open>
+        <summary>Notes</summary>
+        <p>모든 30문제가 이 레이아웃을 공유한다. 답 선택 전·후·코멘트 도착·폴백의 4단계 상태를 같은 화면 위에서 데이터로 분기한다.</p>
+        <ul>
+          <li>트리거: Start의 "시작" 클릭 (1번 문제) / 직전 문제의 "다음" 클릭 (2~30번)</li>
+          <li>인터랙션: 보기 클릭 (2a→2b) → 코멘트 도착 시 fade-in (2b→2c) → "다음" 클릭으로 다음 문제. API 실패·10s 초과 시 2b→3 폴백.</li>
+          <li>전환: "다음" 클릭 → 다음 문제 (같은 화면 재진입) / 30번 문제의 "다음" → Result</li>
+          <li>요소 역할: 진행 표시 "X / 30" — 정답·오답 표시는 클래스(correct/wrong)로만 구별, 색 없이 형태로 전달 / "AI가 평가 중…" 상태 동안 "다음" 비활성</li>
+        </ul>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ Screen 2: Result ═══════════ -->
+<div id="screen-2" class="screen" data-scenario="scenario-4">
+  <div class="screen-content @container max-w-2xl mx-auto p-6">
+
+    <h2 class="text-lg font-bold mb-3" style="color:var(--w-muted); border-bottom:1px solid var(--w-border); padding-bottom:8px;">
+      Result — 시나리오 4
+    </h2>
+
+    <!-- Scenario picker (single variant — for parity) -->
+    <div class="scenario-picker">
+      <span class="label">Scenario:</span>
+      <button data-sb="scenario-4" class="active">4: 30문제 완료</button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8 pb-3" style="border-bottom:1px solid var(--w-border);">
+      <span class="text-sm" style="color:var(--w-muted);">넌센스 퀴즈</span>
+      <button class="w-box px-2 py-1 text-xs" title="다크모드">
+        <i data-lucide="moon" style="width:14px;height:14px;"></i>
+      </button>
+    </div>
+
+    <!-- Score block -->
+    <div class="text-center mb-8">
+      <div class="text-xs mb-2" style="color:var(--w-muted);">최종 점수</div>
+      <div class="text-4xl font-bold" style="color:var(--w-text);">13 / 30</div>
+      <div class="text-sm mt-2" style="color:var(--w-muted);">맞췄어요</div>
+    </div>
+
+    <!-- AI 총평 -->
+    <div class="w-box p-5 mb-8">
+      <div class="text-xs mb-2" style="color:var(--w-muted);">AI 한 줄 총평</div>
+      <p class="text-sm" style="line-height:1.6;">
+        "30문제 중 13개. 라면이라도 끓이러 가는 게 더 빠르겠는데요. 진심으로요."
+      </p>
+    </div>
+
+    <!-- Retry CTA -->
+    <button class="w-cta">다시 풀기</button>
+
+    <div class="screen-notes">
+      <details open>
+        <summary>Notes</summary>
+        <p>세션 종착지. 액션은 "다시 풀기" 하나뿐 — 공유·랭킹·문제별 리뷰 의도적으로 없음.</p>
+        <ul>
+          <li>트리거: Quiz 30번 문제의 "다음" 클릭</li>
+          <li>인터랙션: "다시 풀기" 클릭만 가능</li>
+          <li>전환: "다시 풀기" → Start (시나리오 5 상태 — 직전 톤이 미리 선택됨)</li>
+          <li>요소 역할: 점수 형식 "X / 30" / AI 총평은 결과 화면 전용 한 줄 (개별 문제 코멘트와 다른 호출)</li>
+        </ul>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ Dark Mode (Scenario 7) ═══════════ -->
+<!--
+  Scenario 7은 시나리오별 레이아웃이 아니라 모든 화면에 적용되는 글로벌 상태다.
+  상단 nav의 🌗 버튼으로 전체 wireframe을 다크/라이트로 토글한다.
+  실제 앱에서는 헤더의 moon 아이콘이 그 역할을 한다.
+-->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('nav button[id^="nav-"]').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('nav-' + id).classList.add('active');
+}
+
+function setViewport(mode) {
+  document.body.classList.remove('viewport-mobile', 'viewport-desktop');
+  document.body.classList.add('viewport-' + mode);
+  document.querySelectorAll('.vp-toggle button').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('vp-' + mode).classList.add('active');
+}
+
+function setScenario(screenId, scenario) {
+  var screen = document.getElementById('screen-' + screenId);
+  screen.dataset.scenario = scenario;
+  // Toggle visibility of data-show-on elements within this screen only
+  screen.querySelectorAll('[data-show-on]').forEach(function(el) {
+    var matches = el.dataset.showOn.split(/\s+/);
+    el.style.display = matches.includes(scenario) ? '' : 'none';
+  });
+  // Update picker button active state
+  screen.querySelectorAll('.scenario-picker button[data-sb]').forEach(function(b) {
+    b.classList.toggle('active', b.dataset.sb === scenario);
+  });
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark');
+}
+
+function initScenarios() {
+  document.querySelectorAll('.screen[data-scenario]').forEach(function(screen) {
+    var initial = screen.dataset.scenario;
+    var screenId = parseInt(screen.id.replace('screen-', ''));
+    setScenario(screenId, initial);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  initScenarios();
+  var first = document.querySelector('nav button[id^="nav-"]');
+  if (first) first.click();
+  lucide.createIcons();
+});
+</script>
+</body>
+</html>
