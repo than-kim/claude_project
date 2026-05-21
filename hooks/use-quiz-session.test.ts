@@ -94,6 +94,30 @@ describe("useQuizSession", () => {
     expect(result.current.score).toBe(30);
   });
 
+  it("summaryArrived stores the summary on the session once in result phase", () => {
+    const { result } = renderHook(() => useQuizSession());
+    act(() => result.current.selectTone("spicy"));
+    act(() => result.current.start());
+    for (let i = 0; i < 30; i++) {
+      const q = result.current.state.questions[i];
+      act(() => result.current.answer(q.answerIndex));
+      act(() => result.current.commentArrived("c", false));
+      act(() => result.current.next());
+    }
+    expect(result.current.state.phase).toBe("result");
+    expect(result.current.state.summary).toBeNull();
+    act(() => result.current.summaryArrived("멋지네요.", false));
+    expect(result.current.state.summary).toBe("멋지네요.");
+    expect(result.current.state.summaryFallback).toBe(false);
+  });
+
+  it("summaryArrived in non-result phase has no effect", () => {
+    const { result } = renderHook(() => useQuizSession());
+    act(() => result.current.selectTone("medium"));
+    act(() => result.current.summaryArrived("nope", false));
+    expect(result.current.state.summary).toBeNull();
+  });
+
   it("restart returns to start phase but preserves the tone", () => {
     const { result } = renderHook(() => useQuizSession());
     act(() => result.current.selectTone("medium"));
@@ -104,5 +128,6 @@ describe("useQuizSession", () => {
     expect(result.current.state.tone).toBe("medium");
     expect(result.current.state.answers).toHaveLength(0);
     expect(result.current.state.questions).toHaveLength(0);
+    expect(result.current.state.summary).toBeNull();
   });
 });

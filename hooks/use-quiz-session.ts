@@ -9,6 +9,7 @@ type Action =
   | { type: "start" }
   | { type: "answer"; selectedIndex: ChoiceIndex }
   | { type: "comment-arrived"; comment: string; fallback: boolean }
+  | { type: "summary-arrived"; summary: string; fallback: boolean }
   | { type: "next" }
   | { type: "restart" };
 
@@ -18,6 +19,8 @@ const initialState: SessionState = {
   questions: [],
   currentIndex: 0,
   answers: [],
+  summary: null,
+  summaryFallback: false,
 };
 
 function reducer(state: SessionState, action: Action): SessionState {
@@ -34,6 +37,8 @@ function reducer(state: SessionState, action: Action): SessionState {
         questions: shuffled,
         currentIndex: 0,
         answers: [],
+        summary: null,
+        summaryFallback: false,
       };
     }
 
@@ -63,6 +68,11 @@ function reducer(state: SessionState, action: Action): SessionState {
       return { ...state, answers: updated };
     }
 
+    case "summary-arrived": {
+      if (state.phase !== "result") return state;
+      return { ...state, summary: action.summary, summaryFallback: action.fallback };
+    }
+
     case "next": {
       if (state.phase !== "quiz") return state;
       const lastAnswer = state.answers[state.answers.length - 1];
@@ -87,6 +97,7 @@ export interface QuizSession {
   start: () => void;
   answer: (selectedIndex: ChoiceIndex) => void;
   commentArrived: (comment: string, fallback: boolean) => void;
+  summaryArrived: (summary: string, fallback: boolean) => void;
   next: () => void;
   restart: () => void;
 }
@@ -110,6 +121,11 @@ export function useQuizSession(): QuizSession {
       dispatch({ type: "comment-arrived", comment, fallback }),
     [],
   );
+  const summaryArrived = useCallback(
+    (summary: string, fallback: boolean) =>
+      dispatch({ type: "summary-arrived", summary, fallback }),
+    [],
+  );
   const next = useCallback(() => dispatch({ type: "next" }), []);
   const restart = useCallback(() => dispatch({ type: "restart" }), []);
 
@@ -121,6 +137,7 @@ export function useQuizSession(): QuizSession {
     start,
     answer,
     commentArrived,
+    summaryArrived,
     next,
     restart,
   };

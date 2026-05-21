@@ -25,4 +25,6 @@ export interface SessionState {
   readonly questions: readonly Question[];
   readonly currentIndex: number;
   readonly answers: readonly Answer[];
+  readonly summary: string | null;
+  readonly summaryFallback: boolean;
 }

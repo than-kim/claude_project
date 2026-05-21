@@ -164,7 +164,7 @@
   - 사용자 수동: `.env.local`의 `GEMINI` → `GEMINI_API_KEY` rename 확인
   - `bun run build`
 
-### Task 4: Quiz 화면에 코멘트 통합
+### Task 4: Quiz 화면에 코멘트 통합 ✅
 
 - **담당 시나리오**: Scenario 2 (full), Scenario 3 (full — UI 분기까지)
 - **크기**: M

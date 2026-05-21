@@ -5,10 +5,11 @@ import { useQuizSession } from "@/hooks/use-quiz-session";
 import { FALLBACK_COMMENT } from "@/lib/prompts";
 import { StartScreen } from "./start-screen";
 import { QuizScreen } from "./quiz-screen";
+import { ResultScreen } from "./result-screen";
 
 export function QuizApp() {
   const session = useQuizSession();
-  const { state, currentQuestion, commentArrived } = session;
+  const { state, currentQuestion, score, commentArrived, summaryArrived } = session;
   const currentAnswer = state.answers[state.answers.length - 1] ?? null;
   const isCurrentAnswered =
     state.phase === "quiz" && state.answers.length > state.currentIndex;
@@ -54,6 +55,40 @@ export function QuizApp() {
     };
   }, [state.phase, state.answers, state.questions, state.tone, commentArrived]);
 
+  useEffect(() => {
+    if (state.phase !== "result") return;
+    if (state.summary !== null) return;
+    if (!state.tone) return;
+
+    let aborted = false;
+    (async () => {
+      try {
+        const r = await fetch("/api/summary", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            score,
+            total: state.questions.length,
+            tone: state.tone,
+          }),
+        });
+        const data = await r.json();
+        if (aborted) return;
+        if (typeof data?.summary === "string") {
+          summaryArrived(data.summary, Boolean(data.fallback));
+        } else {
+          summaryArrived(FALLBACK_COMMENT, true);
+        }
+      } catch {
+        if (aborted) return;
+        summaryArrived(FALLBACK_COMMENT, true);
+      }
+    })();
+    return () => {
+      aborted = true;
+    };
+  }, [state.phase, state.summary, state.tone, state.questions.length, score, summaryArrived]);
+
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       {state.phase === "start" && (
@@ -75,9 +110,13 @@ export function QuizApp() {
         />
       )}
       {state.phase === "result" && (
-        <div className="text-sm text-muted-foreground">
-          (Result 화면은 Task 5에서 구현됩니다)
-        </div>
+        <ResultScreen
+          score={score}
+          total={state.questions.length}
+          summary={state.summary}
+          summaryFallback={state.summaryFallback}
+          onRetry={session.restart}
+        />
       )}
     </main>
   );
