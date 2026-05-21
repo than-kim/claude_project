@@ -60,6 +60,7 @@ export function QuizScreen({
               <button
                 key={idx}
                 type="button"
+                data-testid="quiz-choice"
                 disabled={locked}
                 data-state={state}
                 onClick={() => onAnswer(idx)}

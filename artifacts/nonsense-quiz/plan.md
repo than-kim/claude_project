@@ -226,7 +226,7 @@
   - `bun run test -- quiz-app` (phase 전이)
   - `bun run build`
 
-### Task 6: 다크모드 토글 + 톤 persist
+### Task 6: 다크모드 토글 + 톤 persist ✅
 
 - **담당 시나리오**: Scenario 6 (full), Scenario 7 (full)
 - **크기**: S-M
