@@ -140,7 +140,7 @@
 
 ---
 
-### Task 3: Gemini Route Handler — 개별 문제 코멘트
+### Task 3: Gemini Route Handler — 개별 문제 코멘트 ✅
 
 - **담당 시나리오**: Scenario 2 (코멘트 부분 — 서버 API 단독), Scenario 3 (폴백 — 서버 API 단독). 클라이언트 통합은 Task 4.
 - **크기**: M

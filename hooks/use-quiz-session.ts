@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer } from "react";
+import { useCallback, useReducer } from "react";
 import type { Answer, ChoiceIndex, Phase, Question, SessionState, Tone } from "@/types/quiz";
 import { questions as questionBank, shuffleChoices, shuffleQuestions } from "@/lib/quiz-data";
 
@@ -99,16 +99,29 @@ export function useQuizSession(): QuizSession {
 
   const score = state.answers.filter((a) => a.isCorrect).length;
 
+  const selectTone = useCallback((tone: Tone) => dispatch({ type: "select-tone", tone }), []);
+  const start = useCallback(() => dispatch({ type: "start" }), []);
+  const answer = useCallback(
+    (selectedIndex: ChoiceIndex) => dispatch({ type: "answer", selectedIndex }),
+    [],
+  );
+  const commentArrived = useCallback(
+    (comment: string, fallback: boolean) =>
+      dispatch({ type: "comment-arrived", comment, fallback }),
+    [],
+  );
+  const next = useCallback(() => dispatch({ type: "next" }), []);
+  const restart = useCallback(() => dispatch({ type: "restart" }), []);
+
   return {
     state,
     currentQuestion,
     score,
-    selectTone: (tone) => dispatch({ type: "select-tone", tone }),
-    start: () => dispatch({ type: "start" }),
-    answer: (selectedIndex) => dispatch({ type: "answer", selectedIndex }),
-    commentArrived: (comment, fallback) =>
-      dispatch({ type: "comment-arrived", comment, fallback }),
-    next: () => dispatch({ type: "next" }),
-    restart: () => dispatch({ type: "restart" }),
+    selectTone,
+    start,
+    answer,
+    commentArrived,
+    next,
+    restart,
   };
 }

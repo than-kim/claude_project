@@ -1,15 +1,58 @@
 "use client";
 
+import { useEffect } from "react";
 import { useQuizSession } from "@/hooks/use-quiz-session";
+import { FALLBACK_COMMENT } from "@/lib/prompts";
 import { StartScreen } from "./start-screen";
 import { QuizScreen } from "./quiz-screen";
 
 export function QuizApp() {
   const session = useQuizSession();
-  const { state, currentQuestion } = session;
+  const { state, currentQuestion, commentArrived } = session;
   const currentAnswer = state.answers[state.answers.length - 1] ?? null;
   const isCurrentAnswered =
     state.phase === "quiz" && state.answers.length > state.currentIndex;
+
+  useEffect(() => {
+    if (state.phase !== "quiz") return;
+    const lastIdx = state.answers.length - 1;
+    if (lastIdx < 0) return;
+    const last = state.answers[lastIdx];
+    if (last.comment !== null) return;
+    const q = state.questions[lastIdx];
+    if (!q || !state.tone) return;
+
+    let aborted = false;
+    (async () => {
+      try {
+        const r = await fetch("/api/comment", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            questionText: q.text,
+            choices: q.choices,
+            answerIndex: q.answerIndex,
+            selectedIndex: last.selectedIndex,
+            isCorrect: last.isCorrect,
+            tone: state.tone,
+          }),
+        });
+        const data = await r.json();
+        if (aborted) return;
+        if (typeof data?.comment === "string") {
+          commentArrived(data.comment, Boolean(data.fallback));
+        } else {
+          commentArrived(FALLBACK_COMMENT, true);
+        }
+      } catch {
+        if (aborted) return;
+        commentArrived(FALLBACK_COMMENT, true);
+      }
+    })();
+    return () => {
+      aborted = true;
+    };
+  }, [state.phase, state.answers, state.questions, state.tone, commentArrived]);
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
