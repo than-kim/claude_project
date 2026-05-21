@@ -250,7 +250,7 @@
   - `bun run test -- start-screen` (persist 분기 추가)
   - `bun run build`
 
-### Task 7: E2E happy path
+### Task 7: E2E happy path ✅
 
 - **담당 시나리오**: 1 → 2 → 4 → 5 happy path 통합, 6 새로고침 persist 통합
 - **크기**: S

@@ -14,6 +14,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
+      // Next.js' "server-only" marker throws by default; stub it out in tests so server
+      // modules can be imported under jsdom/node without Next's bundler rewriting it.
+      "server-only": path.resolve(__dirname, "node_modules/server-only/empty.js"),
     },
   },
 });

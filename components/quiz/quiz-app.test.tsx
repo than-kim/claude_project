@@ -28,11 +28,8 @@ async function startSession(user: ReturnType<typeof userEvent.setup>) {
 }
 
 async function clickFirstChoice(user: ReturnType<typeof userEvent.setup>) {
-  // Skip the header's dark-mode toggle (carries an aria-label) and the "다음" button.
-  const buttons = screen
-    .getAllByRole("button")
-    .filter((b) => !b.hasAttribute("aria-label") && b.textContent !== "다음");
-  await user.click(buttons[0]);
+  const choices = screen.getAllByTestId("quiz-choice");
+  await user.click(choices[0]);
 }
 
 describe("QuizApp", () => {
